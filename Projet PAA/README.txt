@@ -1,0 +1,1 @@
+Pour lancer le programme, lancer la classe Main.
