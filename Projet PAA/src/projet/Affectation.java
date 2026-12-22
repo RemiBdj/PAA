@@ -1,5 +1,7 @@
 package projet;
-import java.util.ArrayList;
+import java.util.*;
+import java.util.Random;
+
 
 public class Affectation{
     private Groupe groupe;
@@ -43,6 +45,33 @@ public class Affectation{
         int tmp=chambres[groupe.getIndice(a)];
         chambres[groupe.getIndice(a)] = chambres[groupe.getIndice(b)];
         chambres[groupe.getIndice(b)] = tmp;
+    }
+
+    public void echanger(int i, int j) {
+        int tmp = chambres[i];
+        chambres[i] = chambres[j];
+        chambres[j] = tmp;
+    }
+
+    public void rechercheNaive(int k) {  //Implémentation de l'algorithme en pseudo-code
+        Random rnd = new Random();
+        int n = chambres.length;
+        int coutActuel = cout();
+
+        for (int it = 0; it < k; it++) {
+            int p = rnd.nextInt(n);
+            List<Integer> voisins = groupe.getVoisins(p);
+            if (voisins.isEmpty()) continue;
+            int q = voisins.get(rnd.nextInt(voisins.size()));
+
+            echanger(p, q);
+            int coutNouveau = cout();
+            if (coutNouveau < coutActuel) {
+                coutActuel = coutNouveau;
+            } else {
+                echanger(p, q);
+            }
+        }
     }
 
     @Override

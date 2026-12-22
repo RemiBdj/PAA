@@ -70,6 +70,15 @@ public class Groupe {
         return true;
     }
 
+    /** @return les indices des personnes que la personne d'indice i n'aime pas */
+    public List<Integer> getVoisins(int i) {
+        List<Integer> voisins = new ArrayList<>();
+        for (int j = 0; j < groupe.size(); j++) {
+            if (relations[i][j] == 1) voisins.add(j);
+        }
+        return voisins;
+    }
+
     public int getNombrePersonnes() {
         return groupe.size();
     }
