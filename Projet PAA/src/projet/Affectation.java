@@ -1,14 +1,13 @@
 package projet;
+
 import java.util.*;
-import java.util.Random;
 
-
-public class Affectation{
+public class Affectation {
     private Groupe groupe;
     private int[] chambres;
 
-    public Affectation(Groupe groupe){
-        this.groupe=groupe;
+    public Affectation(Groupe groupe) {
+        this.groupe = groupe;
         this.chambres = new int[groupe.getNombrePersonnes()];
     }
 
@@ -26,13 +25,14 @@ public class Affectation{
         return cout;
     }
 
-    public void naif(){                        //Affectation naive qui affecte à chaque personne la première chambre disponible dans sa liste de préférences
-        int n=groupe.getNombrePersonnes();
-        ArrayList<Integer> occupees= new ArrayList<>();
-        for(int i=0;i<n;i++){
-            Personne p=groupe.getPersonne(i);
-            for(int x : p.getPref()){
-                if(!occupees.contains(x)){
+    public void naif() { // Affectation naive qui affecte à chaque personne la première chambre
+                         // disponible dans sa liste de préférences
+        int n = groupe.getNombrePersonnes();
+        ArrayList<Integer> occupees = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            Personne p = groupe.getPersonne(i);
+            for (int x : p.getPref()) {
+                if (!occupees.contains(x)) {
                     chambres[i] = x;
                     occupees.add(x);
                     break;
@@ -41,8 +41,8 @@ public class Affectation{
         }
     }
 
-    public void echangerChambre(char a, char b){        //Echange les chambres de deux personnes
-        int tmp=chambres[groupe.getIndice(a)];
+    public void echangerChambre(char a, char b) { // Echange les chambres de deux personnes
+        int tmp = chambres[groupe.getIndice(a)];
         chambres[groupe.getIndice(a)] = chambres[groupe.getIndice(b)];
         chambres[groupe.getIndice(b)] = tmp;
     }
@@ -53,7 +53,7 @@ public class Affectation{
         chambres[j] = tmp;
     }
 
-    public void rechercheNaive(int k) {  //Implémentation de l'algorithme en pseudo-code
+    public void rechercheNaive(int k) { // Implémentation de l'algorithme en pseudo-code
         Random rnd = new Random();
         int n = chambres.length;
         int coutActuel = cout();
@@ -61,7 +61,8 @@ public class Affectation{
         for (int it = 0; it < k; it++) {
             int p = rnd.nextInt(n);
             List<Integer> voisins = groupe.getVoisins(p);
-            if (voisins.isEmpty()) continue;
+            if (voisins.isEmpty())
+                continue;
             int q = voisins.get(rnd.nextInt(voisins.size()));
 
             echanger(p, q);
@@ -74,12 +75,22 @@ public class Affectation{
         }
     }
 
+    /**
+     * Retourne le numéro interne de la chambre
+     * attribuée à une personne. 
+     * @param index indice de la personne
+     * @return numéro interne de la chambre attribuée
+     */
+    public int getChambreAttribuee(int index) {
+        return chambres[index];
+    }
+
     @Override
-    public String toString(){                   //Redéfinition de toString() pour l'affichage demandé
-        StringBuffer sb=new StringBuffer();
-        for(int i=0;i<groupe.getNombrePersonnes();i++){
-            Personne p=groupe.getPersonne(i);
-            sb.append(p.getNom() + " : " + chambres[i] +"\n");
+    public String toString() { // Redéfinition de toString() pour l'affichage demandé
+        StringBuffer sb = new StringBuffer();
+        for (int i = 0; i < groupe.getNombrePersonnes(); i++) {
+            Personne p = groupe.getPersonne(i);
+            sb.append(p.getNom() + " : " + groupe.getNomChambre(chambres[i]) + "\n");
         }
         return sb.toString();
     }

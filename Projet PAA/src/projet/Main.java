@@ -1,4 +1,6 @@
 package projet;
+
+import java.io.IOException;
 import java.util.*;
 
 /**
@@ -6,21 +8,45 @@ import java.util.*;
  * modification manuelle de l'affectation des chambres.
  */
 public class Main {
-
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Combien y a-t'il de personnes?");
+        try (Scanner sc = new Scanner(System.in)) {
+            if (args.length == 0) {
+                modeManuel(sc);
+            } else if (args.length == 1) {
+                modeFichier(sc, args[0]);
+            } else {
+                System.out.println("Usage : java projet.Main [fichier]");
+            }
+        }
+    }
+
+    /**
+     * Exécute le programme en mode manuel.
+     */
+    private static void modeManuel(Scanner sc) {
+        System.out.println("Combien y a-t-il de personnes ?");
         int n = sc.nextInt();
         Groupe g = new Groupe(n);
-
         configurerGroupe(sc, g);
-
         Affectation a = new Affectation(g);
         a.naif();
-        System.out.println("\nVoici une affectation naive: " + a.toString() + "\n");
-
+        System.out.println("\nVoici une affectation naïve : ");
+        System.out.println(a);
         menuAffectation(sc, g, a);
-        sc.close();
+    }
+
+    private static void modeFichier(Scanner sc, String chemin) {
+        try {
+            Groupe g = LectureFichier.lireFichier(chemin);
+
+            Affectation a = new Affectation(g);
+            a.naif();
+
+            menuFichier(sc, g, a, chemin);
+
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
     }
 
     /**
@@ -54,7 +80,10 @@ public class Main {
         }
     }
 
-    /** Demande deux personnes et ajoute une relation « ne s'aiment pas » entre elles. */
+    /**
+     * Demande deux personnes et ajoute une relation « ne s'aiment pas » entre
+     * elles.
+     */
     private static void saisirRelation(Scanner sc, Groupe g) {
         System.out.println("\nQuelle est la première personne à lier?");
         char p1 = sc.next().charAt(0);
@@ -67,7 +96,10 @@ public class Main {
         }
     }
 
-    /** Demande une personne puis sa liste de préférences, et l'enregistre si elle est valide. */
+    /**
+     * Demande une personne puis sa liste de préférences, et l'enregistre si elle
+     * est valide.
+     */
     private static void saisirPreferences(Scanner sc, Groupe g) {
         System.out.println("\nAjouter les préférences de qui?");
         char p = sc.next().charAt(0);
@@ -93,6 +125,7 @@ public class Main {
     /**
      * Vérifie que chaque personne a une liste de préférences.
      * Affiche les personnes qui n'en ont pas.
+     * 
      * @return true si tout le monde a une liste
      */
     private static boolean toutesPreferencesSaisies(Groupe g) {
@@ -139,6 +172,48 @@ public class Main {
         }
     }
 
+    /**
+     * Menu principal du mode fichier.
+     */
+    private static void menuFichier(
+            Scanner sc, Groupe g, Affectation a, String chemin) {
+        while (true) {
+            System.out.println("\n==============================");
+            System.out.println("1 : Afficher l'affectation actuelle");
+            System.out.println("2 : Résolution automatique");
+            System.out.println("3 : Sauvegarder la solution actuelle");
+            System.out.println("4 : Fin");
+            System.out.println("==============================");
+            if (!sc.hasNextLine()) {
+                return;
+            }
+            int choix;
+            try {
+                choix = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Veuillez saisir un nombre entier.");
+                continue;
+            }
+            switch (choix) {
+                case 1:
+                    System.out.println(a);
+                    System.out.println("Coût : " + a.cout());
+                    break;
+                case 2:
+                    a.rechercheNaive(1000);
+                    System.out.println("Coût de la solution : " + a.cout());
+                    break;
+                case 3:
+                    sauvegarderSolution(sc, g, a, chemin);
+                    break;
+                case 4:
+                    return;
+                default:
+                    System.out.println("Choix incorrect.");
+            }
+        }
+    }
+
     /** Demande deux personnes et échange leurs chambres. */
     private static void echanger(Scanner sc, Groupe g, Affectation a) {
         System.out.println("De quelle personne faut-il échanger la chambre?");
@@ -149,6 +224,35 @@ public class Main {
             System.out.println("Erreur");
         } else {
             a.echangerChambre(p1, p2);
+        }
+    }
+
+    /**
+     * Demande le chemin de sauvegarde
+     * et enregistre la solution.
+     */
+    private static void sauvegarderSolution(
+            Scanner sc, Groupe g, Affectation a, String chemin) {
+
+        System.out.println("Nom du fichier de sauvegarde :");
+
+        if (!sc.hasNextLine()) {
+            return;
+        }
+
+        String destination = sc.nextLine().trim();
+
+        if (destination.isEmpty()) {
+            System.out.println("Le nom du fichier ne peut pas être vide.");
+            return;
+        }
+
+        try {
+            SauvegardeFichier.sauvegarder(g, a, chemin, destination);
+            System.out.println("Solution sauvegardée avec succès.");
+
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Erreur : " + e.getMessage());
         }
     }
 }
