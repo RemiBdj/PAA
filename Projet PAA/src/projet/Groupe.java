@@ -9,12 +9,14 @@ import java.util.ArrayList;
 public class Groupe {
     private List<Personne> groupe;
     private int[][] relations;
+    private List<Integer> nomsChambres;
 
     /*Constructeur */
     public Groupe(List<Personne> groupe) {
         this.groupe = new ArrayList<>(groupe);
         int n = groupe.size();
         this.relations = new int[n][n];
+        this.nomsChambres = chambresParDefaut(n);
     }
 
     public Groupe(int n){
@@ -25,6 +27,14 @@ public class Groupe {
             this.groupe.add(p);
         }
         this.relations=new int[n][n];
+        this.nomsChambres = chambresParDefaut(n);
+    }
+
+    public Groupe(List<Personne> personnes, List<Integer> nomsChambres) {
+        this.groupe = new ArrayList<>(personnes);
+        int n = personnes.size();
+        this.relations = new int[n][n];
+        this.nomsChambres = new ArrayList<>(nomsChambres);
     }
 
     /**
@@ -68,6 +78,29 @@ public class Groupe {
             vu[c] = true;
         }
         return true;
+    }
+
+    private static List<Integer> chambresParDefaut(int n) {
+        List<Integer> l = new ArrayList<>();
+        for (int c = 1; c <= n; c++) l.add(c);
+        return l;
+    }
+
+    /**
+     * @param nom nom d'origine de la chambre
+     * @return le numéro interne (1 à n) de la chambre, ou -1 si elle n'existe pas
+     */
+    public int chercherChambre(int nom) {
+        int k = nomsChambres.indexOf(nom);
+        return (k == -1) ? -1 : k + 1;
+    }
+
+    /**
+     * @param numero numéro interne de la chambre (1 à n)
+     * @return le nom d'origine de la chambre
+     */
+    public int getNomChambre(int numero) {
+        return nomsChambres.get(numero - 1);
     }
 
     /** @return les indices des personnes que la personne d'indice i n'aime pas */

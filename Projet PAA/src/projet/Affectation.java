@@ -96,6 +96,11 @@ public class Affectation{
         }
     }
 
+    /** @return le numéro interne de la chambre de la personne d'indice i */
+    public int getChambreAttribuee(int i) {
+        return chambres[i];
+    }
+
     @Override
     public String toString(){                   //Redéfinition de toString() pour l'affichage demandé
         StringBuffer sb=new StringBuffer();
