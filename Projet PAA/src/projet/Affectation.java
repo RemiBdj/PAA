@@ -1,6 +1,5 @@
 package projet;
 import java.util.*;
-import java.util.Random;
 
 
 public class Affectation{
@@ -70,6 +69,29 @@ public class Affectation{
                 coutActuel = coutNouveau;
             } else {
                 echanger(p, q);
+            }
+        }
+    }
+
+    /**
+     * Meilleur algorithme de recherche pour réduire le cout.
+     * @param k nombre de tentatives
+     */
+    public void rechercheV2(int k) {
+        Random rnd = new Random();
+        int n = chambres.length;
+        int coutActuel = cout();
+
+        for (int i = 0; i < k && coutActuel > 0; i++) {
+            int p = rnd.nextInt(n);
+            int q = rnd.nextInt(n);    // on choisit q aléatoirement parmi toutes les personnes, pas seulement les voisins
+
+            echanger(p, q);
+            int coutNouveau = cout();
+            if (coutNouveau <= coutActuel) {
+                coutActuel = coutNouveau;   // on garde S'
+            } else {
+                echanger(p, q);             // on annule
             }
         }
     }
