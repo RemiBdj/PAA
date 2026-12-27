@@ -96,6 +96,35 @@ public class Affectation{
         }
     }
 
+    /**
+     * Lance rechercheV2 plusieurs fois et garde la meilleure affectation.
+     * @param essais nombre de redémarrages
+     * @param k      nombre de tentatives par essai
+     */
+    public void rechercheV3(int essais, int k) {
+        Random rnd = new Random();
+        int[] meilleur = chambres.clone();
+        int coutMeilleur = cout();
+
+        for (int e = 0; e < essais && coutMeilleur > 0; e++) {
+            if (e > 0) melanger(rnd);
+            rechercheV2(k);
+            int c = cout();
+            if (c < coutMeilleur) {
+                coutMeilleur = c;
+                meilleur = chambres.clone();
+            }
+        }
+        chambres = meilleur;
+    }
+
+    /** Mélange les chambres au hasard (Fisher-Yates). */
+    private void melanger(Random rnd) {
+        for (int i = chambres.length - 1; i > 0; i--) {
+            echanger(i, rnd.nextInt(i + 1));
+        }
+    }
+
     /** @return le numéro interne de la chambre de la personne d'indice i */
     public int getChambreAttribuee(int i) {
         return chambres[i];

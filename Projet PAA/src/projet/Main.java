@@ -175,8 +175,7 @@ public class Main {
     /**
      * Menu principal du mode fichier.
      */
-    private static void menuFichier(
-            Scanner sc, Groupe g, Affectation a, String chemin) {
+    private static void menuFichier(Scanner sc, Groupe g, Affectation a, String chemin) {
         while (true) {
             System.out.println("\n==============================");
             System.out.println("1 : Afficher l'affectation actuelle");
@@ -200,7 +199,7 @@ public class Main {
                     System.out.println("Coût : " + a.cout());
                     break;
                 case 2:
-                    a.rechercheNaive(1000);
+                    a.rechercheV3(20,1000*g.getNombrePersonnes());
                     System.out.println("Coût de la solution : " + a.cout());
                     break;
                 case 3:
