@@ -40,7 +40,7 @@ public class Affectation{
         }
     }
 
-    public void echangerChambre(char a, char b){        //Echange les chambres de deux personnes
+    public void echangerChambre(String a, String b){        //Echange les chambres de deux personnes
         int tmp=chambres[groupe.getIndice(a)];
         chambres[groupe.getIndice(a)] = chambres[groupe.getIndice(b)];
         chambres[groupe.getIndice(b)] = tmp;
@@ -135,7 +135,7 @@ public class Affectation{
         StringBuffer sb=new StringBuffer();
         for(int i=0;i<groupe.getNombrePersonnes();i++){
             Personne p=groupe.getPersonne(i);
-            sb.append(p.getNom() + " : " + chambres[i] +"\n");
+            sb.append(p.getNom() + " : " + groupe.getNomChambre(chambres[i]) + "\n");
         }
         return sb.toString();
     }

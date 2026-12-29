@@ -86,10 +86,10 @@ public class Main {
      */
     private static void saisirRelation(Scanner sc, Groupe g) {
         System.out.println("\nQuelle est la première personne à lier?");
-        char p1 = sc.next().charAt(0);
+        String p1 = sc.next();
         System.out.println("A qui est-elle liée?");
-        char p2 = sc.next().charAt(0);
-        if (!g.existe(p1) || !g.existe(p2) || p1 == p2) {
+        String p2 = sc.next();
+        if (!g.existe(p1) || !g.existe(p2) || p1.equals(p2)) {
             System.out.println("Erreur");
         } else {
             g.ajouterRelation(p1, p2);
@@ -102,7 +102,7 @@ public class Main {
      */
     private static void saisirPreferences(Scanner sc, Groupe g) {
         System.out.println("\nAjouter les préférences de qui?");
-        char p = sc.next().charAt(0);
+        String p = sc.next();
         if (!g.existe(p)) {
             System.out.println("Erreur");
             return;
@@ -216,10 +216,10 @@ public class Main {
     /** Demande deux personnes et échange leurs chambres. */
     private static void echanger(Scanner sc, Groupe g, Affectation a) {
         System.out.println("De quelle personne faut-il échanger la chambre?");
-        char p1 = sc.next().charAt(0);
+        String p1 = sc.next();
         System.out.println("Avec qui?");
-        char p2 = sc.next().charAt(0);
-        if (!g.existe(p1) || !g.existe(p2) || p1 == p2) {
+        String p2 = sc.next();
+        if (!g.existe(p1) || !g.existe(p2) || p1.equals(p2)) {
             System.out.println("Erreur");
         } else {
             a.echangerChambre(p1, p2);

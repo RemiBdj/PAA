@@ -16,9 +16,9 @@ public class LectureFichier {
      */
     public static Groupe lireFichier(String chemin)
             throws IOException {
-        List<Character> nomsPersonnes = new ArrayList<>();
+        List<String> nomsPersonnes = new ArrayList<>();
         List<Integer> chambres = new ArrayList<>();
-        List<Character> preferencesDefinies = new ArrayList<>();
+        List<String> preferencesDefinies = new ArrayList<>();
         Groupe groupe = null;
         int numeroLigne = 0;
         int etape = 0;
@@ -40,7 +40,7 @@ public class LectureFichier {
                 switch (type) {
                     case "personne":
                         GestionErreurs.verifierNombreParametres(parametres, 1, numeroLigne);
-                        char nom = convertirNom(parametres[0], numeroLigne);
+                        String nom = convertirNom(parametres[0], numeroLigne);
                         GestionErreurs.verifierPersonneUnique(nomsPersonnes, nom, numeroLigne); //
                         nomsPersonnes.add(nom);
                         break;
@@ -58,8 +58,8 @@ public class LectureFichier {
                                     chambres,
                                     numeroLigne);
                         }
-                        char nom1 = convertirNom(parametres[0], numeroLigne);
-                        char nom2 = convertirNom(parametres[1], numeroLigne);
+                        String nom1 = convertirNom(parametres[0], numeroLigne);
+                        String nom2 = convertirNom(parametres[1], numeroLigne);
                         GestionErreurs.verifierRelation(groupe, nom1, nom2, numeroLigne);//
                         groupe.ajouterRelation(nom1, nom2);
                         break;
@@ -134,13 +134,13 @@ public class LectureFichier {
      * Crée un groupe à partir des personnes et des chambres.
      */
     private static Groupe creerGroupe(
-            List<Character> nomsPersonnes,
+            List<String> nomsPersonnes,
             List<Integer> chambres,
             int numeroLigne) {
         GestionErreurs.verifierNombrePersonnesChambres(nomsPersonnes, chambres, numeroLigne);//
         int n = nomsPersonnes.size();
         List<Personne> personnes = new ArrayList<>();
-        for (char nom : nomsPersonnes) {
+        for (String nom : nomsPersonnes) {
             Personne p = new Personne(nom, n);
             personnes.add(p);
         }
@@ -153,11 +153,11 @@ public class LectureFichier {
     private static void ajouterPreferences(
             Groupe groupe,
             String[] parametres,
-            List<Character> preferencesDefinies,
+            List<String> preferencesDefinies,
             int numeroLigne) {
         int n = groupe.getNombrePersonnes();
         GestionErreurs.verifierNombreParametres(parametres, n + 1, numeroLigne);//
-        char nom = convertirNom(parametres[0], numeroLigne);
+        String nom = convertirNom(parametres[0], numeroLigne);
         GestionErreurs.verifierPersonneExistante(groupe, nom, numeroLigne);//
         GestionErreurs.verifierPreferencesUniques(preferencesDefinies, nom, numeroLigne);//
         int[] liste = new int[n];
@@ -174,13 +174,13 @@ public class LectureFichier {
         preferencesDefinies.add(nom);
     }
 
-    /**
-     * Convertit un nom de personne en caractère.
-     */
-    private static char convertirNom(
+   /**
+    * Vérifie et retourne le nom de la personne.
+    */
+    private static String convertirNom(
             String nom, int numeroLigne) {
         GestionErreurs.verifierNom(nom, numeroLigne);//
-        return nom.charAt(0);
+        return nom;
     }
 
     /**

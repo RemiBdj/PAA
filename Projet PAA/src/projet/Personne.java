@@ -2,17 +2,17 @@ package projet;
 
 public class Personne {
 	//définition des attributs
-	private char nom;
+	private String nom;
 	private int[] pref;
 	
 	//constructeurs
 	
-	public Personne(char nom, int n) {
+	public Personne(String nom, int n) {
 		this.nom = nom;
 		this.pref = new int[n];
 	}
 	
-	public char getNom() {
+	public String getNom() {
 		return this.nom;
 	}
 	

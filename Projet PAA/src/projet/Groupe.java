@@ -22,7 +22,7 @@ public class Groupe {
     public Groupe(int n){
         this.groupe=new ArrayList<>();
         for(int i=0;i<n;i++){
-            char nom=(char)('A'+i);
+            String nom= "P"+(i+1);
             Personne p=new Personne(nom,n);
             this.groupe.add(p);
         }
@@ -44,7 +44,7 @@ public class Groupe {
      * @param nom2 nom de la deuxième personne
      * @throws IllegalArgumentException si une personne n'existe pas ou si les noms sont identiques
      */
-    public void ajouterRelation(char nom1, char nom2) {
+    public void ajouterRelation(String nom1, String nom2) {
         int i = getIndice(nom1);
         int j = getIndice(nom2);
 
@@ -66,7 +66,7 @@ public class Groupe {
     }
 
     /** @return true si une personne porte ce nom */
-    public boolean existe(char nom) {
+    public boolean existe(String nom) {
         return getIndice(nom) != -1;
     }
 
@@ -116,16 +116,16 @@ public class Groupe {
         return groupe.size();
     }
 
-    public int getIndice(char nom) {
+    public int getIndice(String nom) {
         for (int i = 0; i < groupe.size(); i++) {
-            if (groupe.get(i).getNom()==nom) {
+            if (groupe.get(i).getNom().equals(nom)) {
                 return i;
             }
         }
         return -1;
     }
 
-    public Personne getPersonne(char nom) {
+    public Personne getPersonne(String nom) {
         int i = getIndice(nom);
         if (i == -1) {
         throw new IllegalArgumentException(
