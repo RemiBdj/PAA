@@ -89,7 +89,10 @@ public class GestionErreurs {
             }
         }
     }
-
+    
+    private static final String[] NOMS_ETAPES = {
+        "début du fichier", "personne", "chambre", "deteste", "preferences"
+        };
 
     /**
      * 2. Vérifie l'ordre des définitions dans le fichier.
@@ -110,10 +113,6 @@ public class GestionErreurs {
      * @param nouvelleEtape étape de la nouvelle ligne
      * @param numeroLigne numéro de la ligne dans le fichier
      */
-    private static final String[] NOMS_ETAPES = {
-        "début du fichier", "personne", "chambre", "deteste", "preferences"
-        };
-    
     public static void verifierOrdre(
         int etape, int nouvelleEtape,
         int numeroLigne) {
@@ -246,7 +245,7 @@ public class GestionErreurs {
      * @param numeroLigne numéro de la ligne dans le fichier
      */
     public static void verifierChambreUnique(
-        List<Integer> chambres, int chambre,
+        List<String> chambres, String chambre,
         int numeroLigne) {
     	if (chambres == null) {
             throw new IllegalArgumentException(
@@ -345,7 +344,7 @@ public class GestionErreurs {
      */
     public static void verifierNombrePersonnesChambres(
         List<String> nomsPersonnes,
-        List<Integer> chambres,
+        List<String> chambres,
         int numeroLigne) {
     	if (nomsPersonnes == null) {
             throw new IllegalArgumentException(
@@ -466,7 +465,7 @@ public class GestionErreurs {
      * @param numeroLigne numéro de la ligne dans le fichier
      */
     public static void verifierChambreExistante(
-        int numero, int nomChambre,
+        int numero, String nomChambre,
         int numeroLigne) {
     	if (numero == -1) {
             throw new IllegalArgumentException(
@@ -493,8 +492,8 @@ public class GestionErreurs {
      * @param numeroLigne numéro de la ligne dans le fichier
      */
     public static void verifierChambreNonRepetee(
-        List<Integer> chambresUtilisees,
-        int nomChambre, String nom,
+        List<String> chambresUtilisees,
+        String nomChambre, String nom,
         int numeroLigne) {
     	if (chambresUtilisees == null) {
             throw new IllegalArgumentException(
@@ -569,67 +568,18 @@ public class GestionErreurs {
 
 
     /**
-     * 14. Vérifie le format du numéro d'une chambre.
-     *
-     * Pour notre implémentation actuelle, le numéro
-     * doit être un entier strictement positif et
-     * représentable par le type int.
-     *
-     * Exemple valide : "3".
-     * Exemples invalides : "abc", "0", "-2", "1.5".
-     *
-     * La vérification doit être effectuée avant
-     * la conversion avec Integer.parseInt().
-     *
-     * @param chambre numéro lu avant conversion en int
-     * @param numeroLigne numéro de la ligne dans le fichier
-     */
-    public static void verifierNumeroChambre(
+ * Vérifie que le nom de la chambre est alphanumérique.
+ * @param chambre nom de la chambre
+ * @param numeroLigne numéro de la ligne dans le fichier
+ */
+public static void verifierNumeroChambre(
         String chambre, int numeroLigne) {
-    	if (chambre == null) {
-            throw new IllegalArgumentException(
-                    "Ligne " + numeroLigne + " : le numéro de chambre est null.");
-        }
-
-        if (chambre.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Ligne " + numeroLigne + " : le numéro de chambre est vide.");
-        }
-
-        // 1. Chiffres ASCII uniquement (rejette "abc", "-2", "+3", "1.5", espaces...)
-        for (int i = 0; i < chambre.length(); i++) {
-            char c = chambre.charAt(i);
-            if (c < '0' || c > '9') {
-                throw new IllegalArgumentException(
-                        "Ligne " + numeroLigne
-                        + " : le numéro de chambre doit être un entier strictement positif ('"
-                        + chambre + "').");
-            }
-        }
-
-        // 2. Ignorer les zéros initiaux pour vérifier > 0
-        int premierNonZero = 0;
-        while (premierNonZero < chambre.length() && chambre.charAt(premierNonZero) == '0') {
-            premierNonZero++;
-        }
-        if (premierNonZero == chambre.length()) {
-            throw new IllegalArgumentException(
-                    "Ligne " + numeroLigne
-                    + " : le numéro de chambre doit être strictement positif ('"
-                    + chambre + "').");
-        }
-
-        // 3. Vérifier la borne maximale du type int (2147483647) sans appeler parseInt()
-        String normalise = chambre.substring(premierNonZero);
-        String maxInt = String.valueOf(Integer.MAX_VALUE);
-        if (normalise.length() > maxInt.length()
-                || (normalise.length() == maxInt.length() && normalise.compareTo(maxInt) > 0)) {
-            throw new IllegalArgumentException(
-                    "Ligne " + numeroLigne
-                    + " : le numéro de chambre dépasse la limite du type int ("
-                    + maxInt + ") ('" + chambre + "').");
-        }
+    if (chambre == null || !chambre.matches("[a-zA-Z0-9]+")) {
+        throw new IllegalArgumentException(
+            "Ligne " + numeroLigne
+            + " : le nom de la chambre doit être alphanumérique.");
     }
+}
 
 
     /**

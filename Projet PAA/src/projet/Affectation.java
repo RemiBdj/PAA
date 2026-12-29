@@ -1,16 +1,33 @@
 package projet;
 import java.util.*;
 
-
+/**
+ * Représente la répartition des chambres entre les personnes d'un groupe.
+ * Permet de calculer le nombre de personnes jalouses et de rechercher une
+ * affectation de coût réduit au moyen d'échanges de chambres.
+ */
 public class Affectation{
+    //Groupe auquel cette affectation est associée.
     private Groupe groupe;
+    // Numéro interne de la chambre attribuée à chaque personne, selon son
+    // indice dans le groupe. Une case vaut 0 avant l'initialisation.
     private int[] chambres;
 
+    /**
+     * Crée une affectation non initialisée pour le groupe indiqué.
+     * @param groupe groupe dont les chambres doivent être réparties
+     */
     public Affectation(Groupe groupe){
         this.groupe=groupe;
         this.chambres = new int[groupe.getNombrePersonnes()];
     }
 
+     /**
+     * Calcule le coût de l'affectation actuelle, supposée initialisée.
+     * Une personne est jalouse si elle préfère la chambre d'une personne
+     * avec laquelle elle est en conflit. Chaque personne jalouse est comptée une seule fois.
+     * @return nombre de personnes jalouses
+     */
     public int cout() {
         int cout = 0;
         for (int i = 0; i < chambres.length; i++) {
@@ -125,7 +142,11 @@ public class Affectation{
         }
     }
 
-    /** @return le numéro interne de la chambre de la personne d'indice i */
+    /**
+     * Donne le numéro interne de la chambre attribuée à une personne.
+     * @param i indice de la personne dans le groupe
+     * @return numéro interne de la chambre attribuée, ou 0 avant initialisation
+     */
     public int getChambreAttribuee(int i) {
         return chambres[i];
     }

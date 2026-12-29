@@ -7,17 +7,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Permet de lire un fichier, de vérifier sa validité
- * et de construire le groupe correspondant.
+ * Lit un fichier texte décrivant les personnes, les chambres, les relations
+ * et les préférences, vérifie les données et construit le groupe correspondant.
+ * Les noms originaux des chambres sont conservés et associés à des numéros internes.
  */
 public class LectureFichier {
-    /**
-     * Lire le fichier et retourne le groupe correspondant.
+     /**
+     * Lit et vérifie le fichier décrivant un groupe, en respectant l'ordre
+     * des définitions, puis construit le groupe et ses préférences.
+     * @param chemin chemin relatif ou absolu du fichier à lire
+     * @return groupe construit à partir des données du fichier
+     * @throws IOException si le fichier ne peut pas être ouvert ou lu
+     * @throws IllegalArgumentException si le contenu du fichier est invalide
      */
     public static Groupe lireFichier(String chemin)
             throws IOException {
         List<String> nomsPersonnes = new ArrayList<>();
-        List<Integer> chambres = new ArrayList<>();
+        List<String> chambres = new ArrayList<>();
         List<String> preferencesDefinies = new ArrayList<>();
         Groupe groupe = null;
         int numeroLigne = 0;
@@ -46,7 +52,7 @@ public class LectureFichier {
                         break;
                     case "chambre":
                         GestionErreurs.verifierNombreParametres(parametres, 1, numeroLigne); //
-                        int chambre = convertirChambre(parametres[0], numeroLigne);
+                        String chambre = convertirChambre(parametres[0], numeroLigne);
                         GestionErreurs.verifierChambreUnique(chambres, chambre, numeroLigne); //
                         chambres.add(chambre);
                         break;
@@ -94,7 +100,9 @@ public class LectureFichier {
     }
 
     /**
-     * Extrait le mot-clé situé avant la parenthèse.
+     * Extrait le mot-clé situé avant la parenthèse ouvrante d'une ligne valide.
+     * @param ligne ligne du fichier dont la syntaxe a été vérifiée
+     * @return type de définition (personne, chambre, deteste ou preferences)
      */
     private static String extraireType(String ligne) {
         int debut = ligne.indexOf("(");
@@ -102,7 +110,9 @@ public class LectureFichier {
     }
 
     /**
-     * Extrait les paramètres entre les parenthèses.
+     * Extrait les paramètres séparés par des virgules entre les parenthèses.
+     * @param ligne ligne du fichier dont la syntaxe a été vérifiée
+     * @return tableau contenant les paramètres dans leur ordre d'apparition
      */
     private static String[] extraireParametres(
             String ligne) {
@@ -112,8 +122,11 @@ public class LectureFichier {
         return contenu.split(",", -1);
     }
 
-    /**
-     * Retourne l'étape correspondant au type de définition.
+   /**
+     * Associe un type de définition à son étape dans l'ordre de lecture.
+     * @param type mot-clé de la définition
+     * @return 1 pour personne, 2 pour chambre, 3 pour deteste, 4 pour preferences,
+     *         ou -1 si le type est inconnu
      */
     private static int getEtape(String type) {
         switch (type) {
@@ -130,12 +143,18 @@ public class LectureFichier {
         }
     }
 
-    /**
-     * Crée un groupe à partir des personnes et des chambres.
+     /**
+     * Construit le groupe à partir des personnes et des chambres déjà définies,
+     * après avoir vérifié que leurs nombres sont égaux.
+     * @param nomsPersonnes liste des noms des personnes
+     * @param chambres liste des noms originaux des chambres
+     * @param numeroLigne numéro de la ligne utilisé dans les messages d'erreur
+     * @return groupe contenant les personnes et les chambres, sans relation initiale
+     * @throws IllegalArgumentException si le groupe est vide ou si les listes sont invalides
      */
     private static Groupe creerGroupe(
             List<String> nomsPersonnes,
-            List<Integer> chambres,
+            List<String> chambres,
             int numeroLigne) {
         GestionErreurs.verifierNombrePersonnesChambres(nomsPersonnes, chambres, numeroLigne);//
         int n = nomsPersonnes.size();
@@ -147,8 +166,14 @@ public class LectureFichier {
         return new Groupe(personnes, chambres);
     }
 
-    /**
-     * Ajoute les préférences d'une personne.
+   /**
+     * Vérifie puis enregistre les préférences d'une personne. Les noms de
+     * chambres sont convertis en numéros internes, sans modifier leur ordre.
+     * @param groupe groupe contenant les personnes et les chambres
+     * @param parametres nom de la personne suivi des noms des chambres par préférence décroissante
+     * @param preferencesDefinies liste des personnes dont les préférences sont déjà enregistrées
+     * @param numeroLigne numéro de la ligne dans le fichier
+     * @throws IllegalArgumentException si les préférences sont invalides
      */
     private static void ajouterPreferences(
             Groupe groupe,
@@ -161,9 +186,9 @@ public class LectureFichier {
         GestionErreurs.verifierPersonneExistante(groupe, nom, numeroLigne);//
         GestionErreurs.verifierPreferencesUniques(preferencesDefinies, nom, numeroLigne);//
         int[] liste = new int[n];
-        List<Integer> chambresUtilisees = new ArrayList<>();
+        List<String> chambresUtilisees = new ArrayList<>();
         for (int i = 1; i < parametres.length; i++) {
-            int nomChambre = convertirChambre(parametres[i], numeroLigne);
+            String nomChambre = convertirChambre(parametres[i], numeroLigne);
             int numero = groupe.chercherChambre(nomChambre);
             GestionErreurs.verifierChambreExistante(numero, nomChambre, numeroLigne);//
             GestionErreurs.verifierChambreNonRepetee(chambresUtilisees, nomChambre, nom, numeroLigne);//
@@ -174,21 +199,30 @@ public class LectureFichier {
         preferencesDefinies.add(nom);
     }
 
-   /**
-    * Vérifie et retourne le nom de la personne.
-    */
+    /**
+     * Vérifie que le nom d'une personne est alphanumérique et le conserve.
+     * @param nom nom de la personne lu dans le fichier
+     * @param numeroLigne numéro de la ligne dans le fichier
+     * @return nom vérifié de la personne
+     * @throws IllegalArgumentException si le nom n'est pas valide
+     */
     private static String convertirNom(
             String nom, int numeroLigne) {
         GestionErreurs.verifierNom(nom, numeroLigne);//
         return nom;
     }
 
-    /**
-     * Convertit un numéro de chambre en entier.
+   /**
+     * Vérifie que le nom d'une chambre est alphanumérique et le conserve,
+     * y compris les éventuels zéros initiaux et les majuscules.
+     * @param chambre nom de la chambre lu dans le fichier
+     * @param numeroLigne numéro de la ligne dans le fichier
+     * @return nom vérifié de la chambre
+     * @throws IllegalArgumentException si le nom de la chambre n'est pas valide
      */
-    private static int convertirChambre(
-            String chambre, int numeroLigne) {
-        GestionErreurs.verifierNumeroChambre(chambre, numeroLigne);//
-        return Integer.parseInt(chambre);
-    }
+private static String convertirChambre(
+        String chambre, int numeroLigne) {
+    GestionErreurs.verifierNumeroChambre(chambre, numeroLigne);
+    return chambre;
+}
 }

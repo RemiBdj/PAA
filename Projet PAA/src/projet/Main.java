@@ -35,6 +35,9 @@ public class Main {
         menuAffectation(sc, g, a);
     }
 
+    /**
+     * Exécute le programme en mode fichier.
+     */
     private static void modeFichier(Scanner sc, String chemin) {
         try {
             Groupe g = LectureFichier.lireFichier(chemin);

@@ -10,8 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Enregistre le groupe et son affectation actuelle
- * dans un fichier texte.
+ * Enregistre le groupe et son affectation actuelle dans un fichier texte
+ * au format demandé. Les données d'origine et les noms des chambres sont
+ * conservés, et les affectations sont ajoutées à la fin du fichier.
  */
 public class SauvegardeFichier {
 
